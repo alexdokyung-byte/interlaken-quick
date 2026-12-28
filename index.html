@@ -116,6 +116,10 @@ h1,h2,.big{font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif;font-we
 <ul><li>왼쪽 스틱으로 이동·핸들, 빈 화면을 밀면 시점 회전</li><li>차 옆에서 <b>타기</b>. 달리는 차도 세울 수 있지만 신고당합니다</li><li><b>무기 버튼</b>으로 주먹, 페인트, 권총, 산탄총, 소총을 바꿉니다. 주먹은 연타하면 발차기까지 이어지고, <b>구르기</b>로 공격을 피합니다</li><li><b>휴대폰 버튼</b>에서 1인칭 시점, 택시, 사진 모드, 라디오를 씁니다</li><li>대관람차(노란 점) 앞에서 <b>관람차</b>를 누르면 탈 수 있습니다</li><li>남쪽 빌더스빌에서 산악도로를 타면 차로 융프라우까지 오릅니다. 눈길은 미끄럽습니다</li><li>동역(초록 점)에서 산악열차를 타면 융프라우 설원으로 갑니다</li><li>수배 중엔 골목에 숨거나 <b>세차장</b>(지도의 파란 점)에서 흔적을 지우세요</li><li>치즈 노점(흰 점)은 체력을 채워 줍니다</li><li>북쪽 산악열차역(초록 점)에서 <b>비행</b>을 누르면 패러글라이딩. 초원의 과녁에 내리면 상금</li><li>노란 택시를 타면 <b>손님</b> 버튼으로 영업할 수 있습니다</li><li>키보드: WASD, E 타기, F 페인트, Space 점프·드리프트, Q 무기, R 장전, Shift 구르기, V 시점, C 스마트폰, M 지도</li></ul>
 <div class="row"><button id="resume" class="go">계속하기</button><button id="music" class="sub">라디오</button><button id="snd" class="sub">소리 켜짐</button><button id="steer" class="sub">핸들: 스틱</button><button id="qual" class="sub">화질 자동</button></div></section>
 
+<script>
+// 시작하지 못하면 멈춘 채로 두지 않고 이유를 보여 준다
+addEventListener('error',e=>{const b=document.getElementById('start');if(!b||!b.disabled||!e.message)return;b.textContent='시작하지 못했습니다';let gl=null;try{const c=document.createElement('canvas');gl=c.getContext('webgl2')||c.getContext('webgl')}catch(_){}document.getElementById('intro').textContent=gl?'오류: '+e.message:'이 브라우저에서는 3D 화면(WebGL)을 쓸 수 없습니다. 사파리나 크롬에서 다시 열어 주세요.'});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 {
