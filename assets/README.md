@@ -1,11 +1,19 @@
 # assets
 
-게임이 자동으로 불러오는 파일입니다. 없거나 읽지 못하면 기본 도형 차량과 하늘을 씁니다.
+게임이 자동으로 불러오는 파일입니다. 없거나 읽지 못하면 기본 색과 도형으로 표시합니다.
 
 | 파일 | 내용 | 출처 | 라이선스 |
 |---|---|---|---|
 | `sky.hdr` | 노을 하늘 반사 (Venice Sunset 1K) | Poly Haven, https://polyhaven.com/a/venice_sunset | CC0 1.0 |
-| `car_sedan.glb`, `car_sport.glb`, `car_mini.glb`, `car_taxi.glb`, `car_cop.glb` | 자동차 | Kenney Car Kit, https://kenney.nl/assets/car-kit | CC0 1.0 |
+| `tex_asphalt.jpg` | 아스팔트 (asphalt_02) | Poly Haven | CC0 1.0 |
+| `tex_grass.jpg` | 풀 (leafy_grass) | Poly Haven | CC0 1.0 |
+| `tex_rock.jpg` | 바위 (rock_face) | Poly Haven | CC0 1.0 |
+| `tex_snow.jpg` | 눈 (snow_02) | Poly Haven | CC0 1.0 |
+| `tex_plaster.jpg` | 회벽 (white_plaster_02) | Poly Haven | CC0 1.0 |
+| `tex_wood.jpg` | 나무판 (weathered_brown_planks) | Poly Haven | CC0 1.0 |
+| `tex_roof.jpg` | 기와 (clay_roof_tiles_02) | Poly Haven | CC0 1.0 |
+| `car_sport.glb` | 스포츠카 | "Car Concept", Eric Chadwick / Darmstadt Graphics Group GmbH, https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
+| `car_sedan.glb`, `car_mini.glb`, `car_taxi.glb`, `car_cop.glb` | 자동차 | 이 게임을 위해 새로 만든 모델 | 이 저장소 |
 
-자동차는 비율, 재질(차체, 유리, 부품), 색을 이 게임에 맞게 고쳤고 바퀴는 게임 것을 씁니다.
-파일을 바꿀 때는 재배포가 허용된 것만 넣고 이 표도 함께 고쳐 주세요.
+- 텍스처는 512px로 줄이고 색과 밝기를 고르게 바꿨습니다.
+- 스포츠카는 면 수를 줄이고 실내, 바퀴, 로고, 번호판을 뺐습니다. 이 파일을 쓰는 동안에는 위 출처 표시를 지우지 마세요.
