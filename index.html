@@ -15,9 +15,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2,.big{font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif;font-weight:400;margin:0;line-height:1.05}
 [hidden]{display:none!important}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0a121c00 52%,#0a121c66 115%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<canvas id="view"></canvas>
+<canvas id="view"></canvas><div id="vig" aria-hidden="true"></div>
 
 <style>
 #hud{position:fixed;inset:0;background:linear-gradient(#0c3638a6,#0c363800 150px);pointer-events:none;text-shadow:0 1px 3px #0009}
@@ -124,10 +125,10 @@ let failed=false;addEventListener('error',e=>{const b=document.getElementById('s
 <script src="assets/people.js?v=8fe38335"></script>
 <!-- 아래 순서대로 읽는다. 순서를 바꾸면 게임이 시작되지 않는다 -->
 <script src="js/core.js?v=1ed3bff6"></script>
-<script src="js/graphics.js?v=2c04a8a7"></script>
-<script src="js/map.js?v=1e32a111"></script>
+<script src="js/graphics.js?v=b933c77b"></script>
+<script src="js/map.js?v=4df11443"></script>
 <script src="js/vehicles.js?v=f2c9e213"></script>
-<script src="js/characters.js?v=680e9fac"></script>
+<script src="js/characters.js?v=7f34f7fa"></script>
 <script src="js/combat.js?v=6c414749"></script>
 <script src="js/player.js?v=b9159c31"></script>
 <script src="js/traffic.js?v=a2810d60"></script>
@@ -135,4 +136,4 @@ let failed=false;addEventListener('error',e=>{const b=document.getElementById('s
 <script src="js/sound.js?v=d583dfbb"></script>
 <script src="js/input.js?v=728c52b9"></script>
 <script src="js/ui.js?v=bce99cb5"></script>
-<script src="js/main.js?v=de21d2c4"></script></body></html>
+<script src="js/main.js?v=430596a0"></script></body></html>
