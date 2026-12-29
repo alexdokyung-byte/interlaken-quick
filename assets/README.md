@@ -14,6 +14,7 @@
 | `tex_roof.jpg` | 기와 (clay_roof_tiles_02) | Poly Haven | CC0 1.0 |
 | `car_sport.glb` | 스포츠카 | "Car Concept", Eric Chadwick / Darmstadt Graphics Group GmbH, https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
 | `car_sedan.glb`, `car_mini.glb`, `car_taxi.glb`, `car_cop.glb` | 자동차 | 이 게임을 위해 새로 만든 모델 | 이 저장소 |
+| `people.js` | 주인공과 마을 사람의 몸, 옷 | MakeHuman 기본 메시와 체형 데이터(https://github.com/makehumancommunity/makehuman)를 바탕으로 이 게임을 위해 새로 가공 | CC0 1.0 |
 
 - 텍스처는 512px로 줄이고 색과 밝기를 고르게 바꿨습니다.
 - 스포츠카는 면 수를 줄이고 실내, 바퀴, 로고, 번호판을 뺐습니다. 이 파일을 쓰는 동안에는 위 출처 표시를 지우지 마세요.
