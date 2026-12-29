@@ -65,7 +65,7 @@ h1,h2,.big{font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif;font-we
 #bL,#bR{display:none!important}
 .sbtn #btns:not(.foot) #bL,.sbtn #btns:not(.foot) #bR{display:grid!important;width:84px;height:84px;font-size:28px;bottom:calc(40px + var(--b))}
 #bL{left:calc(18px + var(--l))}#bR{left:calc(112px + var(--l))}
-.sbtn #btns:not(.foot)~#stick,.sbtn #stick.car{opacity:0}
+.sbtn.incar #stick{opacity:0}
 #bPhone{position:absolute;left:calc(130px + var(--l));top:calc(14px + var(--t));width:44px;height:44px;border-radius:12px;background:var(--panel);border:2px solid #ffffff8c}
 #bPhone::before{content:"";display:block;width:13px;height:21px;margin:auto;border:2.5px solid #fff;border-radius:4px;border-bottom-width:5px}
 #xphoto{display:none;position:absolute;right:calc(14px + var(--r));top:calc(14px + var(--t));height:44px;padding:0 14px;border-radius:12px;background:#0c363899}
@@ -111,10 +111,10 @@ h1,h2,.big{font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif;font-we
 <section id="title" class="scr"><h1>인터라켄<br>퀵</h1><p id="intro">두 호수 사이 알프스 마을. 퀵 배달원 한결은 오늘도 내용물을 묻지 않습니다. 걷고, 몰고, 날아서 튀세요.</p>
 <div class="row"><button id="start" class="go" disabled>마을 불러오는 중</button><button id="fresh" class="sub" hidden>처음부터</button></div></section>
 <div id="fade"></div>
-<section id="phone" class="scr" hidden><div id="pbody"><p id="ptime" class="big">12:00</p><button id="pview" class="sub">1인칭으로 보기</button><button id="ptaxi" class="sub">택시 부르기  CHF 10</button><button id="pphoto" class="sub">사진 모드</button><button id="pradio" class="sub">라디오</button><button id="pclose" class="go">닫기</button></div></section>
+<section id="phone" class="scr" hidden><div id="pbody"><p id="ptime" class="big">12:00</p><button id="pview" class="sub">1인칭으로 보기</button><button id="pquick" class="sub">퀵 콜 받기</button><button id="ptaxi" class="sub">택시 부르기  CHF 10</button><button id="pday" class="sub">시간 바꾸기</button><button id="pphoto" class="sub">사진 모드</button><button id="pradio" class="sub">라디오</button><button id="pclose" class="go">닫기</button></div></section>
 <section id="shop" class="scr" hidden><h2>사냥용품점</h2><p id="scash"></p><div id="goods" class="row"></div><button id="sclose" class="go">나가기</button></section>
 <section id="menu" class="scr" hidden><h2>잠깐 쉬는 중</h2><p id="prog"></p>
-<ul><li>왼쪽 스틱으로 이동·핸들, 빈 화면을 밀면 시점 회전</li><li>차 옆에서 <b>타기</b>. 달리는 차도 세울 수 있지만 신고당합니다</li><li><b>무기 버튼</b>으로 주먹, 페인트, 권총, 산탄총, 소총을 바꿉니다. 주먹은 연타하면 발차기까지 이어지고, <b>구르기</b>로 공격을 피합니다</li><li><b>휴대폰 버튼</b>에서 1인칭 시점, 택시, 사진 모드, 라디오를 씁니다</li><li>대관람차(노란 점) 앞에서 <b>관람차</b>를 누르면 탈 수 있습니다</li><li>남쪽 빌더스빌에서 산악도로를 타면 차로 융프라우까지 오릅니다. 눈길은 미끄럽습니다</li><li>동역(초록 점)에서 산악열차를 타면 융프라우 설원으로 갑니다</li><li>수배 중엔 골목에 숨거나 <b>세차장</b>(지도의 파란 점)에서 흔적을 지우세요</li><li>치즈 노점(흰 점)은 체력을 채워 줍니다</li><li>북쪽 산악열차역(초록 점)에서 <b>비행</b>을 누르면 패러글라이딩. 초원의 과녁에 내리면 상금</li><li>노란 택시를 타면 <b>손님</b> 버튼으로 영업할 수 있습니다</li><li>키보드: WASD, E 타기, F 페인트, Space 점프·드리프트, Q 무기, R 장전, Shift 구르기, V 시점, C 스마트폰, M 지도</li></ul>
+<ul><li>왼쪽 스틱으로 이동·핸들, 빈 화면을 밀면 시점 회전</li><li>차 옆에서 <b>타기</b>. 달리는 차도 세울 수 있지만 신고당합니다</li><li><b>무기 버튼</b>으로 주먹, 페인트, 권총, 산탄총, 소총을 바꿉니다. 주먹은 연타하면 발차기까지 이어지고, <b>구르기</b>로 공격을 피합니다</li><li><b>휴대폰 버튼</b>에서 퀵 콜, 1인칭 시점, 택시, 시간, 사진 모드, 라디오를 씁니다. 퀵 콜은 부딪히지 않고 배달하면 더 받습니다</li><li>대관람차(노란 점) 앞에서 <b>관람차</b>를 누르면 탈 수 있습니다</li><li>남쪽 빌더스빌에서 산악도로를 타면 차로 융프라우까지 오릅니다. 눈길은 미끄럽습니다</li><li>동역(초록 점)에서 산악열차를 타면 융프라우 설원으로 갑니다</li><li>수배 중엔 골목에 숨거나 <b>세차장</b>(지도의 파란 점)에서 흔적을 지우세요</li><li>치즈 노점(흰 점)은 체력을 채워 줍니다</li><li>북쪽 산악열차역(초록 점)에서 <b>비행</b>을 누르면 패러글라이딩. 초원의 과녁에 내리면 상금</li><li>노란 택시를 타면 <b>손님</b> 버튼으로 영업할 수 있습니다</li><li>키보드: WASD, E 타기, F 페인트, Space 점프·드리프트, Q 무기, R 장전, Shift 구르기, V 시점, C 스마트폰, M 지도</li></ul>
 <div class="row"><button id="resume" class="go">계속하기</button><button id="music" class="sub">라디오</button><button id="snd" class="sub">소리 켜짐</button><button id="steer" class="sub">핸들: 스틱</button><button id="qual" class="sub">화질 자동</button></div><p style="font-size:13px">스포츠카: "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, 수정함. 재질 사진과 하늘: Poly Haven, CC0.</p></section>
 
 <script>
@@ -125,15 +125,15 @@ let failed=false;addEventListener('error',e=>{const b=document.getElementById('s
 <script src="assets/people.js?v=8fe38335"></script>
 <!-- 아래 순서대로 읽는다. 순서를 바꾸면 게임이 시작되지 않는다 -->
 <script src="js/core.js?v=1ed3bff6"></script>
-<script src="js/graphics.js?v=b933c77b"></script>
-<script src="js/map.js?v=4df11443"></script>
-<script src="js/vehicles.js?v=f2c9e213"></script>
-<script src="js/characters.js?v=7f34f7fa"></script>
+<script src="js/graphics.js?v=07d164b9"></script>
+<script src="js/map.js?v=6666304c"></script>
+<script src="js/vehicles.js?v=a9d89b01"></script>
+<script src="js/characters.js?v=b87e73dd"></script>
 <script src="js/combat.js?v=6c414749"></script>
-<script src="js/player.js?v=b9159c31"></script>
-<script src="js/traffic.js?v=a2810d60"></script>
-<script src="js/missions.js?v=a22fb9f3"></script>
-<script src="js/sound.js?v=d583dfbb"></script>
-<script src="js/input.js?v=728c52b9"></script>
-<script src="js/ui.js?v=bce99cb5"></script>
-<script src="js/main.js?v=430596a0"></script></body></html>
+<script src="js/player.js?v=61bd1b34"></script>
+<script src="js/traffic.js?v=a33f7ab8"></script>
+<script src="js/missions.js?v=11eddc2c"></script>
+<script src="js/sound.js?v=9e22bd21"></script>
+<script src="js/input.js?v=f0c733b6"></script>
+<script src="js/ui.js?v=f9e3afe0"></script>
+<script src="js/main.js?v=d94993c6"></script></body></html>

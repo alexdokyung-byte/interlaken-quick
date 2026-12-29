@@ -47,10 +47,10 @@ function mkHuman(o){const lk=o.look||pick(LOOKS),g=humanGeo(lk,!!lk.pack),J=g.J,
 const skinM=std({vertexColors:true,roughness:.92});
 // 옷의 반사띠, 배낭끈, 지퍼는 몸 좌표로 그려서 경계가 또렷하다
 skinM.customProgramCacheKey=()=>'cloth';skinM.onBeforeCompile=h=>{h.vertexShader='attribute float aS;varying float vS;varying vec3 vB;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=aS;vB=position;');h.fragmentShader='varying float vS;varying vec3 vB;\n'+h.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.09;').replace('#include <color_fragment>',`#include <color_fragment>
- {float s=vS,ax=abs(vB.x);vec3 w=vec3(.86,.9,.88);float bd=1.-step(.02,abs(vB.y-1.2));float cl=step(.4,s);diffuseColor.rgb*=1.-cl*.07*step(.5,fract(vB.y*160.+vB.x*60.));
+ {float s=vS,ax=abs(vB.x),fy=fwidth(vB.y)+1e-4,fx=fwidth(vB.x)+1e-4;vec3 w=vec3(.86,.9,.88);float bd=1.-smoothstep(.02-fy,.02+fy,abs(vB.y-1.2));float cl=step(.4,s);diffuseColor.rgb*=1.-cl*.07*step(.5,fract(vB.y*160.+vB.x*60.));
  if(s>.5&&s<2.2)diffuseColor.rgb=mix(diffuseColor.rgb,w,bd);if(s>2.3&&s<2.7||s>3.8&&s<4.2)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.16,.02),bd);
- if(s>2.8&&s<3.2)diffuseColor.rgb=mix(diffuseColor.rgb,w,1.-step(.014,abs(vB.y-1.02)));if(s>5.8)diffuseColor.rgb=mix(diffuseColor.rgb,w,1.-step(.012,abs(vB.y-.24)));
- if(s>.5&&s<1.2||s>3.8&&s<5.2){float z=step(.03,vB.z);diffuseColor.rgb*=1.-.6*z*(1.-step(.0035,ax));if(s<1.2){float q=(1.-step(.017,abs(ax-.108)))*step(1.17,vB.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.03,.03)*(1.+2.*step(.011,abs(ax-.108))),q);}}}`)};
+ if(s>2.8&&s<3.2)diffuseColor.rgb=mix(diffuseColor.rgb,w,1.-smoothstep(.014-fy,.014+fy,abs(vB.y-1.02)));if(s>5.8)diffuseColor.rgb=mix(diffuseColor.rgb,w,1.-smoothstep(.012-fy,.012+fy,abs(vB.y-.24)));
+ if(s>.5&&s<1.2||s>3.8&&s<5.2){float z=step(.03,vB.z);diffuseColor.rgb*=1.-.6*z*(1.-step(.0035,ax));if(s<1.2){float q=(1.-smoothstep(.017-fx,.017+fx,abs(ax-.108)))*step(1.17,vB.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.03,.03)*(1.+2.*step(.011,abs(ax-.108))),q);}}}`)};
 function mkPed(o={}){if(window.PEOPLE)return mkHuman(o);const g=lookGeo(o.look||pick(LOOKS)),m=new T.Group(),mesh=(q,par,x,y,z,sd)=>{const n=new T.Mesh(q,plain);n.position.set(x,y,z);n.castShadow=!!sd;par.add(n);return n};
  const B=mesh(g.t,m,0,.94,0,1),p={m,B,x:0,z:0,y:0,h:0,sp:0,ph:random()*6,hp:100,w:1.4,fl:0,dn:0,st:0,L:[],L2:[],A:[],A2:[],...o};p.H=mesh(g.h,B,0,.62,0,1);
  for(const q of[-1,1]){const t=mesh(g.th,m,q*.09,.94,0,1);p.L.push(t);p.L2.push(mesh(g.sn,t,0,-.42,0,1));const a=mesh(g.ua,B,q*.232,.46,0);p.A.push(a);p.A2.push(mesh(g.fa,a,0,-.26,0))}

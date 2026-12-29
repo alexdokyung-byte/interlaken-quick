@@ -26,7 +26,7 @@ for(const [f,s] of[['index.html',html],['assets/README.md',doc]])t(`스포츠카
 // 4. 휴대폰 예산
 const kb=d=>fs.readdirSync(d).reduce((s,f)=>s+fs.statSync(d+'/'+f).size,0)/1024;
 t('코드 용량 400KB 이하',kb('js')<400,Math.round(kb('js'))+'KB');t('에셋 용량 6MB 이하',kb('assets')<6144,Math.round(kb('assets'))+'KB');
-for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.glb'))){const b=fs.readFileSync('assets/'+f),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12))),n=j.meshes.flatMap(m=>m.primitives).reduce((s,p)=>s+j.accessors[p.indices].count/3,0);t(`${f} ${n}면 (한도 18000)`,n<=18000)}
+for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.glb'))){const b=fs.readFileSync('assets/'+f),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12))),n=j.meshes.flatMap(m=>m.primitives).reduce((s,p)=>s+j.accessors[p.indices].count/3,0);t(`${f} ${n}면 (한도 10000)`,n<=10000)}
 t('빛 번짐은 높음에서만',/setBloom\(qual==1\)/.test(code)&&/pr=min\(devicePixelRatio\|\|1,1\.25\)/.test(code));
 
 for(const x of ok)console.log('통과  '+x);for(const x of bad)console.log('실패  '+x);console.log(`\n통과 ${ok.length}, 실패 ${bad.length}`);process.exit(bad.length?1:0);
