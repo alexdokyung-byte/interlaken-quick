@@ -53,7 +53,7 @@ function rmCar(c){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);scene.remove(
 const fwd=h=>[sin(h),cos(h)];
 const SZ=1600,isUp=z=>z>1000,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 function snowH(x,z){const d=z-SZ,q=hypot(x,d),k=smooth(8,26,hypot(x,d+58))*smooth(5,16,hypot(x-52,d+42));return (2.6*sin(x*.052+1)*cos(d*.047)+1.3*sin(x*.1+d*.075)+1.6)*k+(q>86?-((q-86)**1.45)*.35:0)}
-function groundY(x,z){if(isUp(z))return snowH(x,z);let y=z>165?altY(x,z):.08;
+function groundY(x,z){if(isUp(z))return snowH(x,z);let y=hilly(x,z)?altY(x,z):.08;
  for(const r of ramps){const dx=x-r.x,dz=z-r.z,l=r.d?dz:dx,w=r.d?dx:dz;if(abs(l)<r.l/2&&abs(w)<r.w/2)y=.12+r.h*(l/r.l+.5)}return y}
 const NOC=[],colsAt=(x,z)=>isUp(z)?sumCols:colG.get(floor(x/40)+','+floor(z/40))||NOC;
 function pushOut(x,z,r,y=0){let nx=0,nz=0,hit=0;for(const c of colsAt(x,z)){if(y>c.h)continue;const X=x-c.x,Z=z-c.z,R_=r+hypot(c.a,c.b);if(X*X+Z*Z>R_*R_)continue;const lx=X*c.c-Z*c.s,lz=X*c.s+Z*c.c,px=clamp(lx,-c.a,c.a),pz=clamp(lz,-c.b,c.b);let dx=lx-px,dz=lz-pz,d=hypot(dx,dz),ox,oz;if(d>=r)continue;
@@ -61,18 +61,20 @@ function pushOut(x,z,r,y=0){let nx=0,nz=0,hit=0;for(const c of colsAt(x,z)){if(y
   x=c.x+ox*c.c+oz*c.s;z=c.z-ox*c.s+oz*c.c;nx=dx*c.c+dz*c.s;nz=-dx*c.s+dz*c.c;hit=1}
  if(isUp(z)){const d=z-SZ,q=hypot(x,d);if(q>83-r){nx=-x/q;nz=-d/q;x=-nx*(83-r);z=SZ-nz*(83-r);hit=1}return{x,z,nx,nz,hit}}
  if(y<2&&z<-25){const [q,i]=riverAt(x,z);if(q<RHW+r+.4){const n=onDeck(x,z);if(n){const o=pose(n.e,n.d),l=(x-o.x)*-o.tz+(z-o.z)*o.tx,w=HW+2.8-r;if(abs(l)>w){const k=sign(l);x=o.x-o.tz*k*w;z=o.z+o.tx*k*w;nx=o.tz*k;nz=-o.tx*k;hit=1}}else{const a=RIVER[i],b=RIVER[i+1],L=hypot(b[0]-a[0],b[1]-a[1]);nx=-(b[1]-a[1])/L;nz=(b[0]-a[0])/L;const sd=(x-a[0])*nx+(z-a[1])*nz,k=sd<0?-1:1;x+=nx*(k*(RHW+r+.4)-sd);z+=nz*(k*(RHW+r+.4)-sd);nx*=k;nz*=k;hit=1}}}
- if(x<-BX+r){x=-BX+r;nx=1;nz=0;hit=1}if(x>BX-r){x=BX-r;nx=-1;nz=0;hit=1}if(z<BZ0+r){z=BZ0+r;nz=1;nx=0;hit=1}if(z>BZM-r){z=BZM-r;nz=-1;nx=0;hit=1}return{x,z,nx,nz,hit}}
+ if(abs(x)>BX-12){const L=lakeD(x,z);if(L.d<r&&y<4){x+=L.nx*(r-L.d);z+=L.nz*(r-L.d);nx=L.nx;nz=L.nz;hit=1}
+  if(abs(x)>BX-r){const n=nearRoad(x,z);if(n.q>72){if(abs(x)<BX+6){const k=sign(x);x=k*(BX-r);nx=-k;nz=0}else{const o=pose(n.e,n.d),k=(n.q-72)/n.q;nx=(o.x-x)/n.q;nz=(o.z-z)/n.q;x+=nx*k*n.q;z+=nz*k*n.q}hit=1}}}
+ if(abs(x)<BX){if(z<BZ0+r){z=BZ0+r;nz=1;nx=0;hit=1}if(z>BZM-r){z=BZM-r;nz=-1;nx=0;hit=1}}return{x,z,nx,nz,hit}}
 function drive(c,th,st,hb,dt){const [fx,fz]=fwd(c.h),rx=-fz,rz=fx;let vf=c.vx*fx+c.vz*fz,vl=c.vx*rx+c.vz*rz;const K=c.K,air=c.y>groundY(c.x,c.z)+.25,dead=c.hp<=0||c.off;
  if(!air){if(dead)th=0;if(th>0)vf+=vf<0?26*dt:K.acc*th*max(0,1-vf/K.max)*dt*1.25;else if(th<0)vf+=vf>1?-30*dt:vf>-9?-9*dt:0;else vf*=exp(-(dead?1.6:.35)*dt);
   const sn=isUp(c.z)&&c.k!='sled'?.28:c.z>165&&c.y>55?.52:1;vl*=exp(-(hb?1.5:K.grip*sn)*dt);if(hb&&abs(vl)>3.5)c.dr=(c.dr||0)+dt;else if(!hb&&c.dr){if(c.dr>.6&&vf>6){vf+=min(6,c.dr*3.5);if(c==P.car){for(let i=0;i<8;i++)part(c.x-fx*2,.4,c.z-fz*2,rnd(-2,2)-fx*4,rnd(0,2),rnd(-2,2)-fz*4,'#ff9a3a',.16,.4);sfx('ok',.25)}}c.dr=0}if(hb)vf*=exp(-.35*dt);c.h-=st*2.35*clamp(vf/8,-1,1)/(1+abs(vf)/36)*(hb?1.4:1)*dt;const [a,b]=fwd(c.h);c.vx=a*vf-b*vl;c.vz=b*vf+a*vl}
  c.brk=th<0&&vf>1||hb;if(!air&&(hb&&abs(vl)>2.5||th<0&&vf>14)&&!isUp(c.z))skid(c);c.vf=vf;c.vl=vl;c.steer=lerp(c.steer,st,min(1,dt*9));moveCar(c,dt)}
 function moveCar(c,dt){const px=c.x,pz=c.z;c.x+=c.vx*dt;c.z+=c.vz*dt;let gy=groundY(c.x,c.z);if(gy-c.y>.9){c.x=px;c.z=pz;c.vx*=-.3;c.vz*=-.3;gy=groundY(px,pz)}
- if(c.z>165&&!isUp(c.z)&&c.y-gy<.9){c.y=gy;c.vy=0}else if(c.y>gy+.02||c.vy>0){c.vy-=20*dt;c.y+=c.vy*dt;if(c.y<=gy){if(c.vy<-7){burst(c.x,.3,c.z,'#9a9a90',6);if(c==P.car)sfx('hit',.5)}c.y=gy;c.vy=0}}else{const up=(gy-c.y)/max(dt,.001);c.y=gy;c.vy=up>1?min(up,9):0}
+ if(hilly(c.x,c.z)&&c.y-gy<.9){c.y=gy;c.vy=0}else if(c.y>gy+.02||c.vy>0){c.vy-=20*dt;c.y+=c.vy*dt;if(c.y<=gy){if(c.vy<-7){burst(c.x,.3,c.z,'#9a9a90',6);if(c==P.car)sfx('hit',.5)}c.y=gy;c.vy=0}}else{const up=(gy-c.y)/max(dt,.001);c.y=gy;c.vy=up>1?min(up,9):0}
  const [fx,fz]=fwd(c.h),o=c.K.l*.3,r=c.K.w*.56;for(const s of[1,-1]){const q=pushOut(c.x+fx*o*s,c.z+fz*o*s,r,c.y);if(q.hit){c.x=q.x-fx*o*s;c.z=q.z-fz*o*s;const vn=c.vx*q.nx+c.vz*q.nz;if(vn<0){c.vx-=q.nx*vn*1.06;c.vz-=q.nz*vn*1.06;c.vx*=.985;c.vz*=.985;c.h+=s*.02*sign(fx*q.nz-fz*q.nx)*min(3,-vn)*.5;if(vn<-5){hurtCar(c,(-vn-4)*1.1);burst(c.x+fx*o*s,.8,c.z+fz*o*s,'#ffd894',5);if(c==P.car||c.k=='cop')sfx('hit',min(1,-vn/18));if(c==P.car)shake=min(1,-vn/16)}}}}
  const v=hypot(c.vx,c.vz);if(v>4&&knock(c.x+fx*1.6,c.z+fz*1.6,atan2(c.vx,c.vz),1.7)){c.vx*=.86;c.vz*=.86;hurtCar(c,2);if(c==P.car)sfx('hit',.4)}}
 const SKN=220,skM=new T.InstancedMesh(new T.PlaneGeometry(.26,1).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),SKN);for(let i=0;i<SKN;i++)skM.setMatrixAt(i,new T.Matrix4().makeScale(0,0,0));skM.frustumCulled=false;scene.add(skM);let ski=0;
 function skid(c){if(hypot(c.x-(c.sx||0),c.z-(c.sz||0))<.8)return;c.sx=c.x;c.sz=c.z;const [a,b]=fwd(c.h),h=atan2(c.vx,c.vz);for(const s of[-1,1]){skM.setMatrixAt(ski++%SKN,mat4([c.x-a*c.K.l*.31+b*s*c.K.w*.42,c.y+.03,c.z-b*c.K.l*.31-a*s*c.K.w*.42],[0,h,0]))}skM.instanceMatrix.needsUpdate=true}
-function hurtCar(c,d){if(c==P.car&&M&&M.quick)M.dmg=(M.dmg||0)+d;if(c.k=='van')d*=.8;if(c.hp>0){c.hp-=d;if(c.hp<=0){c.hp=0;c.fuse=3.2}}}
+function hurtCar(c,d){if(c==P.car&&M&&M.quick&&M.i==1)M.dmg=(M.dmg||0)+d;if(c.k=='van')d*=.8;if(c.hp>0){c.hp-=d;if(c.hp<=0){c.hp=0;c.fuse=3.2}}}
 function boom(c){for(let i=0;i<26;i++)part(c.x+rnd(-1,1),1+random(),c.z+rnd(-1,1),rnd(-7,7),rnd(3,11),rnd(-7,7),pick(['#ff5a49','#ffb648','#3a3a3a','#ffe08a']),rnd(.4,1),rnd(.5,1.3));sfx('boom',1);shake=1;c.b.material=burntM;dropModel(c);c.wreck=1;c.ai=null;c.vy=6;
  const d=hypot(P.x-c.x,P.z-c.z);if(P.car==c){leave(true);hurt(45)}else if(d<8)hurt((8-d)*6);for(const p of peds)if(hypot(p.x-c.x,p.z-c.z)<7)fall(p,(p.x-c.x)*1.5,(p.z-c.z)*1.5);for(const o of cars)if(o!=c&&hypot(o.x-c.x,o.z-c.z)<7){hurtCar(o,35);o.vx+=(o.x-c.x);o.vz+=(o.z-c.z);o.kn=1.5}}
 function poseCar(c,dt){c.m.position.set(c.x,c.y,c.z);c.m.rotation.y=c.h;const [fx,fz]=fwd(c.h),pit=c.y>.3||c.vy?atan2(groundY(c.x+fx*1.5,c.z+fz*1.5)-groundY(c.x-fx*1.5,c.z-fz*1.5),3):0;c.pt=lerp(c.pt||0,c.vy<-1?-pit+.1:-pit,min(1,dt*9));

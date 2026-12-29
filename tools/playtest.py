@@ -31,6 +31,8 @@ fails=[]
 def check(name,ok,info=''):
     print(('통과  ' if ok else '실패  ')+name,info)
     if not ok:fails.append(name)
+LAKE={'두 호수 한 바퀴':('''()=>{const out=[];regionStep(true);for(const [s,ks] of [['T',['unter_w','west_pier']],['B',['harder_base','ost_pier']]]){const c=mkCar('sedan',0,0,0);let path=[];const E=[];let k=ks[0];const n=Object.keys(NODES).filter(q=>new RegExp('^'+s+'\\\\d').test(q)).length;for(let i=0;i<n;i++){const l=NET.adj[k].find(l=>l.to==s+i);E.push(l);k=s+i}E.push(NET.adj[k].find(l=>l.to==ks[1]));for(const l of E)for(let d=0;d<l.e.L;d+=7){const o=pose(l.e,d,l.dir,2.5);path.push([o.x,o.z,o.h,l.e.L])}Object.assign(c,{x:path[0][0],z:path[0][1],h:path[0][2]});c.y=groundY(c.x,c.z);let i=2,t=0,off=0,mx=0,jump=0,wet=0,hit=0;P.x=c.x;P.z=c.z;while(i<path.length-1&&t<400){while(i<path.length-1&&Math.hypot(path[i][0]-c.x,path[i][1]-c.z)<13)i++;const y0=c.y,h0=c.hp;steerTo(c,path[i][0],path[i][1],1/40,.75);if(c.hp<h0)hit++;const q=nearRoad(c.x,c.z).q;mx=Math.max(mx,q);if(q>7)off++;jump=Math.max(jump,Math.abs(c.y-y0));if(lakeD(c.x,c.z).d<0)wet++;if(!out.st&&c.stk>1.3){(out.sp=out.sp||[]).push(Math.round(c.x)+','+Math.round(c.z))}t+=1/40}out.push([s,'길이',path.length*7,'초',Math.round(t),'끝',i>=path.length-1,'이탈',off,'최대거리',+mx.toFixed(1),'한걸음 높이',+jump.toFixed(2),'물',wet,'충돌',hit].join(' '));rmCar(c)}return out}''',lambda r:len(r)==2 and all('끝 true' in v and '이탈 0 ' in v and '물 0 ' in v for v in r)),
+ '호숫길이 막히거나 물에 잠기지 않음':('''()=>{let b=0,w=0;for(const e of NET.ed)for(let d=0;d<e.L;d+=3)for(const f of[-4.5,0,4.5]){const o=pose(e,d,1,f);if(colsAt(o.x,o.z).some(c=>inO(c,o.x,o.z,.3)))b++;if(e.alp==2&&lakeD(o.x,o.z).d<3)w++}return[b,w]}''',lambda r:r==[0,0])}
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'])
@@ -61,6 +63,8 @@ async def main():
     r=await E(JS['climb']);check('산길 등반',r['n']<6000 and r['off']<20,{k:r[k] for k in('n','off')})
     await E("()=>{const c=G.P.car;if(c){c.vx=c.vz=0;G.step1(1/40);G.use()}[G.P.x,G.P.z]=G.PEAK;G.P.y=115;G.P.heat=0;G.use()}")
     r=await E("()=>{const on=G.P.gl;let n=0;while(G.P.gl&&n++<4000)G.step1(1/40);return[on,n/40,G.P.y]}");check('패러글라이딩 활공과 착륙',r[0]==1 and r[1]<100,r)
+    for k,(js,ok) in LAKE.items():
+        r=await E(js);check(k,ok(r),r)
     for k,(js,ok) in BUGS.items():
         r=await E(js);check('재발 방지: '+k,ok(r),r)
     await E("G.phone(true)");await pg.wait_for_timeout(300);await E("G.phone(false)");await pg.click('#map');await pg.wait_for_timeout(700);await pg.screenshot(path=SHOTS+'/map.png');await pg.click('#map')
