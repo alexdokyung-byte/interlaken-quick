@@ -1,14 +1,37 @@
 // traffic.js: 교통, 길찾기, 경찰, 헬기
 /* ───────── 교통과 경찰 ───────── */
-function spawnTraffic(c,near){for(let t=0;t<40;t++){const e=pick(roadsNear()),dir=pick([1,-1]),dist=rnd(14,max(15,e.L-24)),o=pose(e,dist,dir,3.1),q=hypot(o.x-P.x,o.z-P.z);if(q>(near?18:75)&&q<150&&!cars.some(k=>k!=c&&hypot(k.x-o.x,k.z-o.z)<9)){Object.assign(c,{x:o.x,z:o.z,h:o.h,vx:0,vz:0,sp:8,hp:100,y:.08,vy:0,kn:0,off:0,paint:0,ai:{e,dir,dist,w:0}});c.b.material=carM;repaint(c);c.mad=0;return true}}return false}
-function traffic(c,dt){if(isUp(P.z)){c.vx=c.vz=0;return}if(c.mad>0)c.mad-=dt;if(hypot(c.x-P.x,c.z-P.z)>165){spawnTraffic(c);return}if(c.offT>0){c.offT-=dt;if(c.offT<=0){c.off=0;c.paint=0}}
+/* 교통 차는 '차로 중심선 + 교차로 곡선'을 한 줄로 이은 길을 따라간다. 회전은 바퀴 각도만큼만 하고, 멈춘 차는 제자리에서 돌지 않는다 */
+const LANE=3.1,A_={x:0,z:0,tx:0,tz:0};
+const deadEnd=e=>NET.adj[e.a].length<2||NET.adj[e.b].length<2;
+// 다음 길을 고르고 교차로를 지나는 곡선을 만든다. 막다른 길은 둥글게 돌아 나온다
+function planTurn(a){const k=a.dir>0?a.e.b:a.e.a,o=NET.adj[k].filter(l=>l.e!=a.e&&low(l)&&!deadEnd(l.e)),n=a.n=pick(o.length?o:NET.adj[k].filter(l=>l.e==a.e)),u=n.e==a.e,r=min(u?9:11,a.e.L*.4,n.e.L*.4),p=pose(a.e,a.e.L-r,a.dir,LANE),q=pose(n.e,r,n.dir,LANE),D=hypot(q.x-p.x,q.z-p.z),m=u?17:D*.38;
+ const c=[p.x,p.z,p.x+p.tx*m+(u?-p.tz*7:0),p.z+p.tz*m+(u?p.tx*7:0),q.x-q.tx*m+(u?-q.tz*7:0),q.z-q.tz*m+(u?q.tx*7:0),q.x,q.z];let L=0,x=p.x,z=p.z;for(let i=1;i<=10;i++){const t=i/10,s=1-t,X=s*s*s*c[0]+3*s*s*t*c[2]+3*s*t*t*c[4]+t*t*t*c[6],Z=s*s*s*c[1]+3*s*s*t*c[3]+3*s*t*t*c[5]+t*t*t*c[7];L+=hypot(X-x,Z-z);x=X;z=Z}
+ a.c=c;a.r=r;a.tl=max(1,L);a.lt=NET.adj[k].length>2;const w=pose(a.e,a.e.L,a.dir);a.ew=abs(w.tx)>abs(w.tz)}
+// 지금 자리에서 d 만큼 앞의 길 위 점과 방향
+function pathAt(a,d,of){const s=a.dist+d-(a.e.L-a.r);if(s<=0||s>=a.tl){const o=s<=0?pose(a.e,a.dist+d,a.dir,of):pose(a.n.e,a.r+s-a.tl,a.n.dir,of);A_.x=o.x;A_.z=o.z;A_.tx=o.tx;A_.tz=o.tz}
+ else{const c=a.c,t=s/a.tl,u=1-t,X=u*u*(c[2]-c[0])+2*u*t*(c[4]-c[2])+t*t*(c[6]-c[4]),Z=u*u*(c[3]-c[1])+2*u*t*(c[5]-c[3])+t*t*(c[7]-c[5]),l=hypot(X,Z)||1,f=of-LANE;A_.tx=X/l;A_.tz=Z/l;A_.x=u*u*u*c[0]+3*u*u*t*c[2]+3*u*t*t*c[4]+t*t*t*c[6]-A_.tz*f;A_.z=u*u*u*c[1]+3*u*u*t*c[3]+3*u*t*t*c[5]+t*t*t*c[7]+A_.tx*f}return A_}
+function ontoRoad(c){const n=nearRoad(c.x,c.z),o=pose(n.e,n.d),[p,q]=fwd(c.h),dir=o.tx*p+o.tz*q>0?1:-1;c.ai={e:n.e,dir,dist:clamp(dir>0?n.d:n.e.L-n.d,0,n.e.L*.55),w:0,of:LANE};planTurn(c.ai)}
+function spawnTraffic(c,near){const [vx,vz]=fwd(camY);for(let t=0;t<40;t++){const e=pick(roadsNear());if(deadEnd(e))continue;const dir=pick([1,-1]),dist=rnd(14,max(15,e.L-24)),o=pose(e,dist,dir,LANE),X=o.x-P.x,Z=o.z-P.z,q=hypot(X,Z);if(q>(near?18:75)&&q<150&&(near||q>125||X*vx+Z*vz<q*.45)&&!cars.some(k=>k!=c&&hypot(k.x-o.x,k.z-o.z)<(k.ai?13:7))){Object.assign(c,{x:o.x,z:o.z,h:o.h,vx:0,vz:0,sp:8,hp:100,y:groundY(o.x,o.z),vy:0,kn:0,off:0,paint:0,yr:0,brk:0,ai:{e,dir,dist,w:0,of:LANE}});planTurn(c.ai);c.b.material=carM;repaint(c);c.mad=0;return true}}return false}
+function traffic(c,dt){if(isUp(P.z)){c.vx=c.vz=0;return}if(c.mad>0)c.mad-=dt;const dP=hypot(c.x-P.x,c.z-P.z);if(dP>165){spawnTraffic(c);return}if(c.offT>0){c.offT-=dt;if(c.offT<=0){c.off=0;c.paint=0}}
  if(c.kn>0||c.hp<=0||c.off){c.kn-=dt;c.vx*=exp(-1.8*dt);c.vz*=exp(-1.8*dt);c.vl=0;c.vf=0;moveCar(c,dt);c.sp=0;if(c.hp<=0)c.ai=null;return}
- const a=c.ai;track(a,c.x,c.z);let v=c.K.max*.4,left=a.e.L-a.dist;const kk=a.dir>0?a.e.b:a.e.a,lt=NET.adj[kk].length>2;if(!a.n){const o=NET.adj[kk].filter(l=>l.e!=a.e&&low(l));a.n=pick(o.length?o:NET.adj[kk])}
- {const o=pose(a.e,a.e.L,a.dir),m=pose(a.n.e,0,a.n.dir);if(left<20&&o.tx*m.tx+o.tz*m.tz<.8)v=min(v,6.5);if(lt&&left<30&&left>11.5&&!greenE(abs(o.tx)>abs(o.tz)))v=max(0,min(v,(left-14)*1.1))}
- if(left<7){a.e=a.n.e;a.dir=a.n.dir;a.dist=7;a.n=null}const ah=pose(a.e,a.dist+6+c.sp*.25,a.dir,3.1);{const o=pose(a.e,a.dist,a.dir);if(ah.tx*o.tx+ah.tz*o.tz<.93)v=min(v,8.5)}const tx=ah.x,tz=ah.z;if(hypot(tx-c.x,tz-c.z)>26){const n=nearRoad(c.x,c.z),o=pose(n.e,n.d),[p,q]=fwd(c.h);a.e=n.e;a.dir=o.tx*p+o.tz*q>0?1:-1;a.dist=a.dir>0?n.d:n.e.L-n.d;a.n=null}
- const [fx,fz]=fwd(c.h);let bl=0;const see=(x,z,r)=>{const X=x-c.x,Z=z-c.z,l=X*fx+Z*fz,w=abs(X*fz-Z*fx);if(l>0&&l<c.K.l/2+r+1.5+c.sp*.75&&w<1.5+r*.25)bl=1};for(const e of cars)if(e!=c&&abs(e.x-c.x)+abs(e.z-c.z)<26)see(e.x,e.z,2.2);const eb=bl;if(!P.car)see(P.x,P.z,.5);for(const p of peds)if(abs(p.x-c.x)+abs(p.z-c.z)<14)see(p.x,p.z,.4);
- if(c.mad>0)v*=1.7;if(bl){a.w+=dt;if(a.w<7){v=0;if(a.w>2&&a.w-dt<=2&&hypot(P.x-c.x,P.z-c.z)<12)sfx('horn',.35)}else if(a.w>9.5)a.w=0}else a.w=0;
- c.sp+=clamp(v-c.sp,-22*dt,6*dt);const e=wrap(atan2(tx-c.x,tz-c.z)-c.h);c.h+=clamp(e,-2.4*dt,2.4*dt)*min(1,c.sp/3);c.steer=lerp(c.steer,clamp(-e,-1,1),.2);const [gx,gz]=fwd(c.h);c.vx=gx*c.sp;c.vz=gz*c.sp;c.vf=c.sp;c.vl=0;c.x+=c.vx*dt;c.z+=c.vz*dt;c.y=groundY(c.x,c.z)}
+ let a=c.ai;if(!a.c)planTurn(a);let o=pathAt(a,0,a.of);if(hypot(c.x-o.x,c.z-o.z)>9){ontoRoad(c);a=c.ai;o=pathAt(a,0,a.of)}
+ a.dist+=clamp((c.x-o.x)*o.tx+(c.z-o.z)*o.tz,-2,2);if(a.dist>a.e.L-a.r+a.tl){a.dist+=a.r-a.tl-a.e.L+a.r;a.e=a.n.e;a.dir=a.n.dir;planTurn(a)}
+ // 굽은 길과 교차로 앞에서 미리 줄인다
+ const s0=c.sp,mad=c.mad>0;let v=c.K.max*(mad?.62:.4),px=0,pz=0;for(let i=0;i<5;i++){const q=pathAt(a,i*6,LANE);if(i){const k=abs(wrap(atan2(q.tx,q.tz)-atan2(px,pz)))/6;if(k>.004)v=min(v,sqrt(max(9,(mad?6.5:3.4)/k)+2*3.5*max(0,(i-1)*6)))}px=q.tx;pz=q.tz}
+ const left=a.e.L-a.dist-14;if(a.lt&&left>-1&&!greenE(a.ew)&&s0*s0/14<left+1)v=min(v,sqrt(2*3.8*max(0,left)));
+ // 앞을 막는 것: 내 길 위에 있는 것만 본다. 마주 오는 차와 갓길에 선 차는 비켜 간다
+ if(a.ps>0)a.ps-=dt;const R_=c.K.l/2,look=8+s0*1.5;let gap=1e9,lv=0,hard=0,want=LANE;const [fx,fz]=fwd(c.h),test=(x,z,w,l,vf,ai,who)=>{const X=x-c.x,Z=z-c.z,q=X*fx+Z*fz;const still=!ai&&vf<.6;if(q<(still?-l-R_-1:-1)||q>look+l+R_||abs(X)+abs(Z)>44)return;const p=pathAt(a,q,a.of),lat=(x-p.x)*-p.tz+(z-p.z)*p.tx,al=abs((x-p.x)*p.tx+(z-p.z)*p.tz),nd=w+c.K.w/2+.25;if(al>l+3)return;
+  if(still&&who!=P){const t=a.of+lat-nd-.65;if(t>=(a.w>2.5||a.ps>0?-2.4:.9)&&t<LANE&&lat>-1.2){want=min(want,t);if(t<.9)a.ps=1.5}}
+  if(q>0&&abs(lat)<nd){const g=q-l-R_-(still&&who!=P?2.6:0);if(g<gap){gap=g;lv=max(0,vf);hard=who}}};
+ for(const e of cars){if(e==c||abs(e.x-c.x)+abs(e.z-c.z)>44)continue;const [ex,ez]=fwd(e.h),dt_=ex*fx+ez*fz,ev=e.ai?e.sp||0:hypot(e.vx,e.vz);if(e.ai&&dt_<-.7)continue;if(e.ai&&abs(dt_)<=.7&&e.ai.by==c&&(e.id||0)>(c.id||0))continue;test(e.x,e.z,e.K.w/2+(abs(dt_)<.7?.9:0),abs(dt_)<.7?1.3:e.K.l/2,ev*max(0,dt_),!!e.ai&&e.kn<=0,e)}
+ if(!P.car&&!P.gl)test(P.x,P.z,.55,.4,0,1,P);for(const p of peds)if(abs(p.x-c.x)+abs(p.z-c.z)<18&&!p.sum)test(p.x,p.z,.45,.4,0,1,p);
+ a.by=null;if(gap<1e8){const g=gap-2.2;if(a.g>0&&hard.K){a.g-=dt;v=min(v,3)}else{v=min(v,g<=0?0:sqrt(lv*lv+2*4.5*g));a.by=hard}}
+ if(c.sp<.4&&a.by){a.w+=dt;if(a.w>3&&a.w-dt<=3&&dP<14&&a.by==P)sfx('horn',.35);if(a.w>(hard.ai?9:7)&&hard.K&&hard!=P.car){if(dP>45&&(c.x-cam.position.x)*sin(camY)+(c.z-cam.position.z)*cos(camY)<0){spawnTraffic(c);return}a.g=2.5;a.w=0}}else if(c.sp>2)a.w=max(0,a.w-dt*2);
+ if(want<.9&&a.of>2.6&&cars.some(e=>e!=c&&e.ai&&hypot(e.x-c.x-fx*14,e.z-c.z-fz*14)<20&&fwd(e.h)[0]*fx+fwd(e.h)[1]*fz<-.5))want=a.of;a.of+=clamp(want-a.of,-1.7*dt,1.1*dt)*min(1,.25+c.sp/5);
+ if(want<LANE-.2||a.of<LANE-.4)v=min(v,abs(want-a.of)>.3?4:5.5);const dv=v-c.sp;c.sp=max(0,c.sp+clamp(dv,-(gap<3?16:7)*dt,3.6*dt));c.brk=dv<-.6||v<.3;if(c.sp<.05&&v<.3)c.sp=0;
+ // 앞 점을 향해 바퀴를 꺾는다
+ const ld=4.2+c.sp*.42,t=pathAt(a,ld,a.of),e=wrap(atan2(t.x-c.x,t.z-c.z)-c.h),k=clamp(2*sin(clamp(e,-1.5,1.5))/ld,-.24,.24);c.yr=lerp(c.yr||0,k,min(1,dt*9));c.h+=c.yr*c.sp*dt;c.steer=clamp(-c.yr*4.4,-1,1);
+ const [gx,gz]=fwd(c.h);c.vx=gx*c.sp;c.vz=gz*c.sp;c.vf=c.sp;c.vl=0;c.x+=c.vx*dt;c.z+=c.vz*dt;c.y=groundY(c.x,c.z)}
 function steerTo(c,tx,tz,dt,full){const e=wrap(atan2(tx-c.x,tz-c.z)-c.h),v=c.vf||0;if(c.rev>0){c.rev-=dt;drive(c,-1,e>0?1:-1,0,dt);return}c.stk=abs(v)<1.2?(c.stk||0)+dt:0;if(c.stk>1.4){c.rev=1.1;c.stk=0}drive(c,abs(e)>1&&v>11?-1:abs(e)>.5&&v>17?0:full,clamp(-e*2.2,-1,1),abs(e)>1.2&&v>8,dt)}
 // 두 지점 사이 최단 도로 경로를 굽은 길 그대로 점 목록으로 돌려준다
 function roadPath(x,z,X,Z){const s=nearRoad(x,z),g=nearRoad(X,Z),out=[],run=(e,a,b)=>{const n=max(1,round(abs(b-a)/9));for(let i=0;i<=n;i++){const o=pose(e,lerp(a,b,i/n));out.push([o.x,o.z])}};if(s.e==g.e){run(s.e,s.d,g.d);return out}

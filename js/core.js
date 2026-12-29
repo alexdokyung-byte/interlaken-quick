@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),T=window.THREE;
 if(!T)throw new Error('3D 엔진을 불러오지 못했습니다. 새로고침해 주세요');
 /* ───────── 도우미 ───────── */
-const {sin,cos,abs,min,max,PI,hypot,floor,random,atan2,round,exp,sign}=Math;
+const {sin,cos,abs,min,max,PI,hypot,sqrt,floor,random,atan2,round,exp,sign}=Math;
 const clamp=(v,a,b)=>min(b,max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 let seed=77;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647,srr=(a,b)=>a+sr()*(b-a),sp=a=>a[floor(sr()*a.length)];
