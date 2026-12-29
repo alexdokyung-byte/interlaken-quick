@@ -1,0 +1,16 @@
+// input.js: 터치 스틱, 버튼, 키보드
+/* ───────── 입력 ───────── */
+const inp={x:0,y:0,gas:0,brk:0,drift:0,gun:0,jump:0,ky:0},keys={};
+const hold=(id,k)=>{const b=$(id),set=v=>e=>{e.preventDefault();e.stopPropagation();if(v)try{b.setPointerCapture(e.pointerId)}catch(_){}inp[k]=v;b.classList.toggle('dn',!!v)};b.addEventListener('pointerdown',set(1));for(const e of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,set(0))};
+hold('bGas','gas');hold('bBrk','brk');hold('bDrift','drift');hold('bGun','gun');hold('bJump','jump');hold('bDodge','dodge');hold('bL','L');hold('bR','R');
+const tap=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});tap('bUse',use);tap('bCall',taxi);tap('bWep',nextWep);$('bUse').addEventListener('click',e=>e.preventDefault());
+let sid=null,lid=null,lx=0,ly=0,sx=0,sy=0;const stick=$('stick'),nub=stick.firstElementChild;
+const home=()=>{stick.style.left=stick.style.top=stick.style.bottom='';nub.style.transform=''};
+$('view').addEventListener('pointerdown',e=>{if(state!='play')return;e.preventDefault();if(e.pointerType!='mouse'&&sid==null&&e.clientX<innerWidth*.48&&e.clientY>innerHeight*.35){sid=e.pointerId;sx=e.clientX;sy=e.clientY;stick.style.left=sx-64+'px';stick.style.top=sy-64+'px';stick.style.bottom='auto'}else if(lid==null){lid=e.pointerId;lx=e.clientX;ly=e.clientY}});
+addEventListener('pointermove',e=>{if(e.pointerId===sid){let dx=(e.clientX-sx)/50,dy=(e.clientY-sy)/50;const m=max(1,hypot(dx,dy));dx/=m;dy/=m;inp.x=dx;inp.y=dy;nub.style.transform=`translate(${dx*44}px,${dy*44}px)`}else if(e.pointerId===lid){camY-=(e.clientX-lx)*.0062;camP=clamp(camP+(e.clientY-ly)*.004,-.05,.95);lx=e.clientX;ly=e.clientY;camIdle=0}});
+const up=e=>{if(e.pointerId===sid){sid=null;inp.x=inp.y=0;home()}if(e.pointerId===lid)lid=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const kmap=()=>{const l=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),u=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);if(sid==null){inp.x=l;inp.y=-u}inp.ky=u;inp.drift=keys.Space?1:0;inp.gun=keys.KeyF?1:0};
+addEventListener('keydown',e=>{if(e.repeat)return;if(state=='play'&&/Space|Arrow/.test(e.code))e.preventDefault();keys[e.code]=1;if(state=='play'){if(e.code=='KeyE')use();if(e.code=='Space'&&!P.car)inp.jump=1;if(e.code=='KeyM')bigMap();if(e.code=='KeyT')taxi();if(e.code=='KeyQ')nextWep();if(e.code=='KeyV')fp=!fp;if(e.code=='KeyC')phone(true);if(e.code=='KeyR')reload();if(e.code=='ShiftLeft')inp.dodge=1;const n=ORDER[+e.code.slice(5)-1];if(/^Digit/.test(e.code)&&n&&inv.own[n])setWep(n)}if(e.code=='Escape'||e.code=='KeyP')pause(state=='play');kmap()});
+addEventListener('keyup',e=>{keys[e.code]=0;if(e.code=='Space')inp.jump=0;kmap()});
+const calm=()=>{for(const k in keys)keys[k]=0;Object.assign(inp,{x:0,y:0,gas:0,brk:0,drift:0,gun:0,jump:0,dodge:0,L:0,R:0,ky:0});sid=lid=null;home()};
+addEventListener('blur',calm);document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);AC&&AC.suspend()}else if(AC)AC.resume()});document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());

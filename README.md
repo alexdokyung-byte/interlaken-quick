@@ -4,5 +4,6 @@
 
 실행: https://alexdokyung-byte.github.io/interlaken-quick/
 
-- 게임 전체가 `index.html` 하나에 들어 있습니다 (three.js r149 사용).
+- 화면 틀은 `index.html`, 코드는 `js` 폴더에 있습니다 (three.js r149, 빌드 도구 없음).
 - 외부 3D 파일은 `assets` 폴더에 넣습니다.
+- 작업 규칙은 [STUDIO.md](STUDIO.md), 기획서는 [docs/GDD.md](docs/GDD.md), 할 일은 [docs/TASKS.md](docs/TASKS.md)에 있습니다.
